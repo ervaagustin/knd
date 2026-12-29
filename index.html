@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arena Pembelajaran Bahasa Arab</title>
+  <style>
+    :root {
+      --gold: #f5c84c;
+      --gold-dark: #b8860b;
+      --navy: #0b1630;
+      --navy-card: rgba(11, 22, 48, 0.92);
+      --sky: #1e4b8a;
+      --cyan: #22d3ee;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--text);
+      background: #050a18;
+      overflow-x: hidden;
+    }
+
+    /* Latar Belakang BC Kastil Fantasi (Anti-Macet Sentuhan) */
+    .bc-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 14%, rgba(34, 211, 238, 0.25) 0%, rgba(245, 200, 76, 0.16) 24%, rgba(30, 75, 138, 0.55) 48%, rgba(5, 10, 24, 0.98) 88%),
+        linear-gradient(180deg, #0d214d 0%, #091636 52%, #040814 100%);
+    }
+
+    .bc-user-img {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .bc-gold-frame {
+      position: fixed;
+      inset: 6px;
+      border: 2px solid rgba(245, 200, 76, 0.62);
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 1;
+      box-shadow: inset 0 0 28px rgba(34, 211, 238, 0.14), 0 0 18px rgba(245, 200, 76, 0.22);
+    }
+
+    /* Bar Atas */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(5, 10, 24, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(245, 200, 76, 0.35);
+      flex-wrap: wrap;
+    }
+
+    .brand-mini {
+      font-weight: 900;
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Tombol Gaya Game */
+    .btn {
+      cursor: pointer;
+      border: 1px solid rgba(245, 200, 76, 0.6);
+      background: linear-gradient(180deg, #1e3a8a, #0f172a);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.1s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fae078, #c58f14);
+      color: #0b1630;
+      border-color: #fef08a;
+    }
+
+    .btn-hero {
+      padding: 14px 28px;
+      font-size: 16px;
+      border-radius: 14px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 20px rgba(245, 200, 76, 0.38);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #0ea5e9, #0369a1);
+      border-color: #7dd3fc;
+    }
+
+    .btn-ok {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      border-color: #86efac;
+    }
+
+    .btn-bad {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      border-color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    /* Kontainer Utama */
+    .app-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layar Pembuka */
+    .hero-box {
+      text-align: center;
+      padding: 20px 10px 8px;
+    }
+
+    .hero-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(24px, 6vw, 40px);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.9), 0 0 22px rgba(245, 200, 76, 0.45);
+      margin: 12px 0 8px;
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+
+    .badge-kelas {
+      display: inline-block;
+      background: rgba(245, 200, 76, 0.16);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .card {
+      background: var(--navy-card);
+      border: 1.5px solid rgba(245, 200, 76, 0.48);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+    }
+
+    .grid-bab {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .bab-btn {
+      text-align: left;
+      padding: 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.88), rgba(11, 22, 48, 0.96));
+      border: 1.5px solid rgba(245, 200, 76, 0.52);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .bab-btn:active { transform: scale(0.97); }
+    .bab-btn b { color: var(--gold); display: block; font-size: 13px; margin-bottom: 3px; }
+    .bab-btn span { font-size: 12px; color: var(--muted); }
+
+    /* Teks Arab */
+    .arabic {
+      direction: rtl;
+      font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', Tahoma, sans-serif;
+      font-size: clamp(30px, 8.5vw, 46px);
+      line-height: 1.7;
+      text-align: center;
+      color: #ffffff;
+      margin: 10px 0;
+    }
+
+    .muf-img {
+      width: 132px;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+      margin: 0 auto 10px;
+      display: none;
+    }
+
+    .muf-emoji {
+      font-size: 58px;
+      text-align: center;
+      margin: 6px 0;
+    }
+
+    .meaning-box {
+      background: rgba(245, 200, 76, 0.12);
+      border: 1.5px dashed var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--gold);
+      margin: 10px 0;
+      display: none;
+    }
+
+    .audio-pill {
+      font-size: 11px;
+      color: var(--cyan);
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Pilihan & Umpan Balik */
+    .opt-btn {
+      width: 100%;
+      text-align: center;
+      padding: 12px 14px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(245, 200, 76, 0.45);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-btn:active { transform: scale(0.98); }
+    .opt-btn.arabic-opt { direction: rtl; font-size: 21px; }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1.5px solid var(--ok);
+    }
+
+    .feedback.bad {
+      display: block;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1.5px solid var(--bad);
+    }
+
+    /* Banner Announcer Streak */
+    .streak-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+      background: linear-gradient(90deg, transparent, #b91c1c, #f59e0b, #b91c1c, transparent);
+      color: #fff;
+      font-weight: 900;
+      font-size: clamp(20px, 5vw, 28px);
+      letter-spacing: 2px;
+      padding: 10px 36px;
+      text-shadow: 0 3px 10px #000;
+      border-radius: 999px;
+      white-space: nowrap;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateX(-50%) scale(0.75); }
+      to { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    /* Modal Anti-Macet */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-mask.show {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: #0b1630;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      padding: 16px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 4px;
+      border: 1px solid rgba(245, 200, 76, 0.45);
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .hidden { display: none !important; }
+
+    video, iframe {
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      background: #000;
+      max-height: 310px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hero-item {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(245, 200, 76, 0.4);
+      background: rgba(15, 23, 42, 0.85);
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hero-item.selected {
+      border-color: var(--gold);
+      background: rgba(245, 200, 76, 0.24);
+      box-shadow: 0 0 12px rgba(245, 200, 76, 0.35);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid rgba(245, 200, 76, 0.3);
+      padding: 7px 6px;
+      text-align: left;
+    }
+
+    th { color: var(--gold); background: rgba(245, 200, 76, 0.08); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Latar Belakang BC & Bingkai Emas -->
+  <div class="bc-backdrop"></div>
+  <img id="bcUserImg" class="bc-user-img" alt="Background Kustom" />
+  <div class="bc-gold-frame"></div>
+
+  <!-- Banner Announcer Streak -->
+  <div id="streakBanner" class="streak-banner">DOUBLE KILL!</div>
+
+  <!-- Notifikasi Toast (Pengganti alert) -->
+  <div id="toastMsg" class="toast"></div>
+
+  <!-- Bar Atas -->
+  <header class="topbar">
+    <div class="brand-mini">⚔️ ARENA BAHASA ARAB</div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-sm" id="btnBgm" onclick="toggleBgm()">⚔️ BGM: OFF</button>
+      <button type="button" class="btn btn-sm" onclick="document.getElementById('bcFileInput').click()">🖼️ BC</button>
+      <input type="file" id="bcFileInput" accept="image/*" class="hidden" onchange="uploadBC(event)" />
+      <button type="button" class="btn btn-sm btn-cyan" onclick="openAudioDiag()">🔊 Tes Audio</button>
+      <button type="button" class="btn btn-sm btn-gold" onclick="openGuruModal()">🛡️ Guru</button>
+    </div>
+  </header>
+
+  <main class="app-wrap">
+
+    <!-- 1. LAYAR PEMBUKA (SAMPUL) -->
+    <section id="scrCover" class="screen active">
+      <div class="hero-box">
+        <div class="badge-kelas">KELAS XI MADRASAH ALIYAH (XI-1 – XI-5)</div>
+        <div class="hero-title">ARENA PEMBELAJARAN<br>BAHASA ARAB</div>
+        <p style="color:var(--muted); font-size:13px; max-width:520px; margin:8px auto 20px; line-height:1.5;">
+          Pelajari mufrodat dengan audio pengucapan, tonton video di akhir bab, latihan jumlah mufidah, lalu taklukkan arena kuis berlevel!
+        </p>
+        <button type="button" class="btn btn-gold btn-hero" onclick="mulaiPetualangan()">⚔️ Mulai Petualangan</button>
+      </div>
+
+      <div class="card">
+        <div style="color:var(--gold); font-weight:800; margin-bottom:6px;">🎯 TUJUAN BELAJAR</div>
+        <div style="font-size:13px; color:var(--muted); line-height:1.6;">
+          Menguasai <strong>mufrodat</strong> berharakat, memahami dan menyusun <strong>jumlah mufidah</strong> (kalimat sederhana), serta menaklukkan arena kuis berlevel (<strong>Level 1 Mufrodat</strong> &amp; <strong>Level 2 Kalimat Sederhana</strong>).
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DAFTAR 5 BAB LENGKAP -->
+    <section id="scrHome" class="screen">
+      <div class="row-between">
+        <button type="button" class="btn btn-sm" onclick="goScreen('scrCover')">⬅ Sampul</button>
+        <div style="font-weight:800; color:var(--gold);">📚 PILIH BAB (5 BAB LENGKAP)</div>
+      </div>
+      <div class="card">
+        <div class="grid-bab" id="babList"></div>
+      </div>
+    </section>
+
+    <!-- 3. TAHAP 1: KARTU MUFRODAT -->
+    <section id="scrStage1" class="screen">
+      <div class="row-between">
+        <button type="button" class="btn btn-sm" onclick="goScreen('scrHome')">⬅ Daftar Bab</button>
+        <div style="font-weight:800; color:var(--gold);" id="s1Title">Bab 1</div>
+        <div id="s1Counter" style="font-size:12px; color:var(--muted);">1 / 1</div>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <img id="s1Img" class="muf-img" alt="Gambar Mufrodat" />
+        <div id="s1Emoji" class="muf-emoji">✈️</div>
+        <div id="s1Arabic" class="arabic">السِّيَاحَةُ</div>
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:10px 0;">
+          <button type="button" class="btn btn-gold" onclick="speakCurrentMuf()">🔊 Dengarkan Audio</button>
+          <button type="button" class="btn" onclick="toggleMufMeaning()">👁️ Buka / Tutup Arti</button>
+          <button type="button" class="btn btn-sm btn-cyan" onclick="document.getElementById('mufImgInput').click()">🖼️ Ganti Gambar</button>
+          <input type="file" id="mufImgInput" accept="image/*" class="hidden" onchange="uploadMufImg(event)" />
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('mufAudInput').click()">🎙️ Rekaman Sendiri</button>
+          <input type="file" id="mufAudInput" accept="audio/*" class="hidden" onchange="uploadMufAudio(event)" />
+        </div>
+
+        <div id="s1AudioStatus" class="audio-pill"></div>
+        <div id="s1Meaning" class="meaning-box">Pariwisata</div>
+
+        <div class="row-between" style="margin-top:16px;">
+          <button type="button" class="btn" onclick="prevMuf()">⬅ Sebelumnya</button>
+          <button type="button" class="btn btn-gold" id="btnNextMuf" onclick="nextMuf()">Berikutnya ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AKHIR TAHAP 1: 1 LAYAR VIDEO PENGUCAPAN PER BAB -->
+    <section id="scrStage1Video" class="screen">
+      <div class="row-between">
+        <button type="button" class="btn btn-sm" onclick="goScreen('scrStage1')">⬅ Kembali Mufrodat</button>
+        <div style="font-weight:800; color:var(--gold);">🎬 Video Pengucapan Akhir Bab</div>
+      </div>
+      <div class="card">
+        <div id="videoArea" style="text-align:center; padding:8px 0;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; justify-content:center;">
+          <button type="button" class="btn btn-sm btn-cyan" onclick="document.getElementById('vidFileInput').click()">🎬 Pilih Video dari Galeri</button>
+          <input type="file" id="vidFileInput" accept="video/*" class="hidden" onchange="uploadChapterVideo(event)" />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+          <input type="text" id="vidLinkInput" placeholder="Tempel link YouTube atau file .mp4..." style="margin-top:0; flex:1;" />
+          <button type="button" class="btn btn-sm btn-gold" onclick="saveVideoLink()">Simpan</button>
+        </div>
+        <div style="text-align:center; margin-top:16px;">
+          <button type="button" class="btn btn-ok" onclick="startStage2()">Lanjut ke Tahap 2 (Jumlah Sederhana) ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TAHAP 2: JUMLAH SEDERHANA / JUMLAH MUFIDAH -->
+    <section id="scrStage2" class="screen">
+      <div class="row-between">
+        <button type="button" class="btn btn-sm" onclick="goScreen('scrHome')">⬅ Daftar Bab</button>
+        <div style="font-weight:800; color:var(--gold);">Tahap 2: Kalimat Sederhana</div>
+        <div id="s2Counter" style="font-size:12px; color:var(--muted);">1 / 2</div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Lengkapi kalimat sederhana berikut dengan kata yang tepat:</div>
+        <div id="s2Question" class="arabic" style="font-size:26px;"></div>
+        <div id="s2Options"></div>
+        <div id="s2Feedback" class="feedback"></div>
+        <div style="text-align:right; margin-top:12px;">
+          <button type="button" class="btn btn-gold hidden" id="btnS2Next" onclick="nextStage2()">Berikutnya ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. REGISTRASI & PILIH HERO -->
+    <section id="scrReg" class="screen">
+      <div class="row-between">
+        <button type="button" class="btn btn-sm" onclick="goScreen('scrHome')">⬅ Daftar Bab</button>
+        <div style="font-weight:800; color:var(--gold);">📝 Registrasi &amp; Pilih Hero</div>
+      </div>
+      <div class="card">
+        <label style="font-size:12px; font-weight:700;">Nama Lengkap Siswa</label>
+        <input type="text" id="regName" placeholder="Masukkan nama siswa..." />
+
+        <label style="font-size:12px; font-weight:700; margin-top:10px; display:block;">Kelas</label>
+        <select id="regClass">
+          <option>XI-1</option>
+          <option>XI-2</option>
+          <option>XI-3</option>
+          <option>XI-4</option>
+          <option>XI-5</option>
+        </select>
+
+        <div style="font-size:12px; margin-top:12px; color:var(--gold); font-weight:800;">Pilih Hero Pertarungan (6 Hero):</div>
+        <div class="hero-grid" id="heroGrid"></div>
+
+        <button type="button" class="btn btn-gold" style="width:100%; margin-top:16px; padding:12px; font-size:14px;" onclick="startQuiz()">⚔️ MULAI ARENA KUIS (20 SOAL)</button>
+      </div>
+    </section>
+
+    <!-- 7. TAHAP 3: KUIS BERLEVEL 20 SOAL -->
+    <section id="scrQuiz" class="screen">
+      <div class="row-between">
+        <div id="qLevelBadge" class="badge-kelas">LEVEL 1 • MUFRODAT</div>
+        <div id="qTimer" style="font-weight:900; color:var(--gold); font-size:16px;">⏱️ 15s</div>
+        <div id="qProgress" style="font-size:12px; color:var(--muted);">1 / 20</div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+          <span id="qPlayerInfo">Siswa • XI-1</span>
+          <span id="qScoreInfo">Skor: 0 | Streak: 0</span>
+        </div>
+        <div id="qText" class="arabic" style="font-size:28px; margin:16px 0;"></div>
+        <div id="qOptions"></div>
+      </div>
+    </section>
+
+    <!-- 8. LAYAR HASIL -->
+    <section id="scrResult" class="screen">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:50px;">🏆</div>
+        <div style="font-size:24px; font-weight:900; color:var(--gold);">PERTARUNGAN SELESAI</div>
+        <div id="resDetail" style="margin:14px 0; font-size:14px; color:var(--muted); line-height:1.7;"></div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+          <button type="button" class="btn btn-gold" onclick="goScreen('scrReg')">🔄 Main Lagi</button>
+          <button type="button" class="btn btn-cyan" onclick="goScreen('scrHome')">📚 Pilih Bab Lain</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TES AUDIO -->
+  <div id="modalAudio" class="modal-mask" onclick="if(event.target===this) closeModal('modalAudio')">
+    <div class="modal-box">
+      <div class="row-between">
+        <div style="font-weight:900; color:var(--gold);">🔊 Diagnosis Audio</div>
+        <button type="button" class="btn btn-sm btn-bad" onclick="closeModal('modalAudio')">✖</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin:10px 0;">
+        Uji apakah suara pengucapan bahasa Arab (Speech Synthesis) dan efek suara game (Web Audio) bekerja di perangkat Anda.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" onclick="speakText('السَّلَامُ عَلَيْكُمْ', 'audioDiagStatus')">🔊 Tes Suara Arab</button>
+        <button type="button" class="btn btn-cyan" onclick="playSfx('win')">🎵 Tes Efek Menang</button>
+      </div>
+      <div id="audioDiagStatus" class="audio-pill" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL GURU -->
+  <div id="modalGuru" class="modal-mask" onclick="if(event.target===this) closeModal('modalGuru')">
+    <div class="modal-box">
+      <div class="row-between">
+        <div style="font-weight:900; color:var(--gold);">🛡️ Panel Guru (Rekap Nilai)</div>
+        <button type="button" class="btn btn-sm btn-bad" onclick="closeModal('modalGuru')">✖</button>
+      </div>
+      <div id="guruLoginBox" style="margin-top:10px;">
+        <label style="font-size:12px;">Masukkan PIN Guru (Default: <strong>1234</strong>)</label>
+        <input type="password" id="guruPinInput" placeholder="PIN..." />
+        <button type="button" class="btn btn-gold" style="margin-top:10px; width:100%;" onclick="loginGuru()">Masuk Panel Guru</button>
+      </div>
+      <div id="guruContentBox" class="hidden" style="margin-top:10px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Data tersimpan otomatis di browser ini.</div>
+        <div id="guruTableWrap"></div>
+        <button type="button" class="btn btn-sm btn-bad" style="margin-top:12px;" onclick="clearScores()">🗑️ Hapus Semua Riwayat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA 5 BAB LENGKAP (Mufrodat & Kalimat Sederhana)
+    // =========================================================================
+    const CHAPTERS = [
+      {
+        id: 0,
+        title: "Bab 1: السِّيَاحَةُ",
+        subtitle: "Pariwisata",
+        mufrodat: [
+          { ar: "السِّيَاحَةُ", id: "Pariwisata", em: "✈️" },
+          { ar: "شَاطِئُ الْبَحْرِ", id: "Pantai", em: "🏖️" },
+          { ar: "الْجَبَلُ", id: "Gunung", em: "⛰️" },
+          { ar: "الْفُنْدُقُ", id: "Hotel", em: "🏨" },
+          { ar: "الْمَطَارُ", id: "Bandara", em: "🛫" }
+        ],
+        sentences: [
+          { q: "ذَهَبَ أَحْمَدُ إِلَى ... لِلسَّفَرِ بِالطَّائِرَةِ.", opts: ["الْمَطَارِ", "الْمَطْبَخِ", "الْفَصْلِ"], ans: 0, exp: "Ahmad pergi ke Bandara (الْمَطَارِ) untuk bepergian dengan pesawat." },
+          { q: "يَسْكُنُ السَّائِحُ فِي ... الْكَبِيرِ.", opts: ["الْبَحْرِ", "الْفُنْدُقِ", "الْجَبَلِ"], ans: 1, exp: "Wisatawan menginap di Hotel (الْفُنْدُقِ) yang besar." }
+        ]
+      },
+      {
+        id: 1,
+        title: "Bab 2: الصِّحَّةُ",
+        subtitle: "Kesehatan",
+        mufrodat: [
+          { ar: "الْمُسْتَشْفَى", id: "Rumah Sakit", em: "🏥" },
+          { ar: "الطَّبِيبُ", id: "Dokter", em: "👨‍⚕️" },
+          { ar: "الدَّوَاءُ", id: "Obat", em: "💊" },
+          { ar: "الصِّحَّةُ", id: "Kesehatan", em: "❤️" },
+          { ar: "الرِّيَاضَةُ", id: "Olahraga", em: "🏃" }
+        ],
+        sentences: [
+          { q: "يَفْحَصُ ... الْمَرِيضَ فِي الْمُسْتَشْفَى.", opts: ["الطَّبِيبُ", "الْمُدَرِّسُ", "السَّائِحُ"], ans: 0, exp: "Dokter (الطَّبِيبُ) memeriksa pasien di rumah sakit." },
+          { q: "يَشْرَبُ الْمَرِيضُ ... بَعْدَ الْأَكْلِ.", opts: ["الرِّيَاضَةَ", "الدَّوَاءَ", "الْمَطَارَ"], ans: 1, exp: "Pasien meminum obat (الدَّوَاءَ) setelah makan." }
+        ]
+      },
+      {
+        id: 2,
+        title: "Bab 3: التِّكْنُولُوجِيَا",
+        subtitle: "Teknologi",
+        mufrodat: [
+          { ar: "الْحَاسُوبُ", id: "Komputer", em: "💻" },
+          { ar: "الْهَاتِفُ", id: "Telepon / HP", em: "📱" },
+          { ar: "الْإِنْتَرْنِت", id: "Internet", em: "🌐" },
+          { ar: "الْبَرِيدُ الْإِلِكْتُرُونِيُّ", id: "Email", em: "📧" },
+          { ar: "التَّطْبِيقُ", id: "Aplikasi", em: "📲" }
+        ],
+        sentences: [
+          { q: "أَكْتُبُ الرِّسَالَةَ بِاسْتِخْدَامِ ...", opts: ["الْحَاسُوبِ", "الْجَبَلِ", "الدَّوَاءِ"], ans: 0, exp: "Saya menulis pesan menggunakan komputer (الْحَاسُوبِ)." },
+          { q: "نَبْحَثُ عَنِ الْمَعْلُومَاتِ فِي ...", opts: ["الْإِنْتَرْنِت", "الْفُنْدُقِ", "الشَّاطِئِ"], ans: 0, exp: "Kita mencari informasi di Internet (الْإِنْتَرْنِت)." }
+        ]
+      },
+      {
+        id: 3,
+        title: "Bab 4: الْأَدْيَانُ فِي إِنْدُونِيسِيَا",
+        subtitle: "Agama di Indonesia",
+        mufrodat: [
+          { ar: "الْمَسْجِدُ", id: "Masjid", em: "🕌" },
+          { ar: "التَّسَامُحُ", id: "Toleransi", em: "🤝" },
+          { ar: "السَّلَامُ", id: "Kedamaian", em: "🕊️" },
+          { ar: "الْوَحْدَةُ", id: "Persatuan", em: "🇮🇩" },
+          { ar: "الْعِبَادَةُ", id: "Ibadah", em: "🤲" }
+        ],
+        sentences: [
+          { q: "يُصَلِّي الْمُسْلِمُ فِي ...", opts: ["الْمَسْجِدِ", "الْمَطَارِ", "الْجَبَلِ"], ans: 0, exp: "Seorang Muslim shalat di Masjid (الْمَسْجِدِ)." },
+          { q: "يَجِبُ عَلَيْنَا ... بَيْنَ الْأَدْيَانِ.", opts: ["التَّسَامُحُ", "الدَّوَاءُ", "السِّيَاحَةُ"], ans: 0, exp: "Kita wajib menjaga toleransi (التَّسَامُحُ) antarumat beragama." }
+        ]
+      },
+      {
+        id: 4,
+        title: "Bab 5: التَّعْلِيمُ",
+        subtitle: "Pendidikan",
+        mufrodat: [
+          { ar: "الْمَدْرَسَةُ", id: "Sekolah / Madrasah", em: "🏫" },
+          { ar: "الْمَكْتَبَةُ", id: "Perpustakaan", em: "📚" },
+          { ar: "الْأُسْتَاذُ", id: "Guru", em: "👨‍🏫" },
+          { ar: "الطَّالِبُ", id: "Siswa", em: "🧑‍🎓" },
+          { ar: "الْكِتَابُ", id: "Buku", em: "📖" }
+        ],
+        sentences: [
+          { q: "يَقْرَأُ الطَّالِبُ الْكِتَابَ فِي ...", opts: ["الْمَكْتَبَةِ", "الْمَطَارِ", "الْفُنْدُقِ"], ans: 0, exp: "Siswa membaca buku di Perpustakaan (الْمَكْتَبَةِ)." },
+          { q: "يَشْرَحُ ... الدَّرْسَ فِي الْفَصْلِ.", opts: ["الْأُسْتَاذُ", "الطَّبِيبُ", "السَّائِحُ"], ans: 0, exp: "Guru (الْأُسْتَاذُ) menjelaskan pelajaran di kelas." }
+        ]
+      }
+    ];
+
+    const HEROES = [
+      { id: "h1", name: "Ksatria", em: "⚔️" },
+      { id: "h2", name: "Penyihir", em: "🧙" },
+      { id: "h3", name: "Pemanah", em: "🏹" },
+      { id: "h4", name: "Paladin", em: "🛡️" },
+      { id: "h5", name: "Elang", em: "🦅" },
+      { id: "h6", name: "Naga", em: "🐉" }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    let currentBab = 0;
+    let currentMuf = 0;
+    let currentS2 = 0;
+    let selectedHero = HEROES[0];
+
+    let customImages = {};
+    let customAudios = {};
+    let chapterVideos = {};
+
+    let quizQuestions = [];
+    let qIndex = 0;
+    let qScore = 0;
+    let qStreak = 0;
+    let qTimerVal = 15;
+    let qTimerInt = null;
+
+    let bgmOn = false;
+    let bgmInt = null;
+    let audioCtx = null;
+
+    // =========================================================================
+    // UTILITAS & NAVIGASI
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function goScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (id !== "scrQuiz" && qTimerInt) {
+        clearInterval(qTimerInt);
+        qTimerInt = null;
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("show"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    function mulaiPetualangan() {
+      playSfx("click");
+      renderBabList();
+      goScreen("scrHome");
+    }
+
+    function renderBabList() {
+      const wrap = document.getElementById("babList");
+      wrap.innerHTML = "";
+      CHAPTERS.forEach((bab, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bab-btn";
+        b.innerHTML = `<b>${bab.title}</b><span>${bab.subtitle} (${bab.mufrodat.length} kata)</span>`;
+        b.onclick = () => openBab(idx);
+        wrap.appendChild(b);
+      });
+    }
+
+    function openBab(idx) {
+      playSfx("click");
+      currentBab = idx;
+      currentMuf = 0;
+      renderMuf();
+      goScreen("scrStage1");
+    }
+
+    // =========================================================================
+    // TAHAP 1: KARTU MUFRODAT
+    // =========================================================================
+    function renderMuf() {
+      const bab = CHAPTERS[currentBab];
+      const m = bab.mufrodat[currentMuf];
+      document.getElementById("s1Title").textContent = bab.title;
+      document.getElementById("s1Counter").textContent = `${currentMuf + 1} / ${bab.mufrodat.length}`;
+      document.getElementById("s1Arabic").textContent = m.ar;
+      document.getElementById("s1Meaning").textContent = m.id;
+      document.getElementById("s1Meaning").style.display = "none";
+      document.getElementById("s1AudioStatus").textContent = "";
+
+      const key = `${currentBab}_${currentMuf}`;
+      const imgEl = document.getElementById("s1Img");
+      const emEl = document.getElementById("s1Emoji");
+      if (customImages[key]) {
+        imgEl.src = customImages[key];
+        imgEl.style.display = "block";
+        emEl.style.display = "none";
+      } else {
+        imgEl.style.display = "none";
+        emEl.style.display = "block";
+        emEl.textContent = m.em;
+      }
+
+      document.getElementById("btnNextMuf").textContent =
+        currentMuf === bab.mufrodat.length - 1 ? "Video Akhir Bab ➔" : "Berikutnya ➔";
+    }
+
+    function toggleMufMeaning() {
+      const box = document.getElementById("s1Meaning");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function prevMuf() {
+      if (currentMuf > 0) {
+        currentMuf--;
+        renderMuf();
+      }
+    }
+
+    function nextMuf() {
+      const bab = CHAPTERS[currentBab];
+      if (currentMuf < bab.mufrodat.length - 1) {
+        currentMuf++;
+        renderMuf();
+      } else {
+        renderVideoScreen();
+        goScreen("scrStage1Video");
+      }
+    }
+
+    function uploadMufImg(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      customImages[`${currentBab}_${currentMuf}`] = URL.createObjectURL(f);
+      renderMuf();
+      showToast("Gambar mufrodat diperbarui!");
+    }
+
+    function uploadMufAudio(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      customAudios[`${currentBab}_${currentMuf}`] = URL.createObjectURL(f);
+      showToast("Rekaman suara disimpan!");
+    }
+
+    function uploadBC(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = document.getElementById("bcUserImg");
+      img.src = URL.createObjectURL(f);
+      img.style.display = "block";
+      showToast("Background (BC) berhasil diganti!");
+    }
+
+    // =========================================================================
+    // AUDIO & SPEECH SYNTHESIS
+    // =========================================================================
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = "sine", vol = 0.08) {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playSfx(kind) {
+      if (kind === "click") playTone(520, 0.08, "triangle", 0.06);
+      if (kind === "ok") {
+        playTone(523, 0.12, "triangle", 0.08);
+        setTimeout(() => playTone(659, 0.18, "triangle", 0.08), 90);
+      }
+      if (kind === "bad") {
+        playTone(220, 0.2, "sawtooth", 0.06);
+      }
+      if (kind === "win") {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "triangle", 0.09), i * 110));
+      }
+    }
+
+    function toggleBgm() {
+      bgmOn = !bgmOn;
+      document.getElementById("btnBgm").textContent = bgmOn ? "⚔️ BGM: ON" : "⚔️ BGM: OFF";
+      if (bgmOn) {
+        let step = 0;
+        const notes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2];
+        bgmInt = setInterval(() => {
+          playTone(notes[step % notes.length], 0.32, "sine", 0.025);
+          step++;
+        }, 420);
+      } else {
+        clearInterval(bgmInt);
+      }
+    }
+
+    function speakCurrentMuf() {
+      const key = `${currentBab}_${currentMuf}`;
+      const statusEl = document.getElementById("s1AudioStatus");
+      if (customAudios[key]) {
+        const a = new Audio(customAudios[key]);
+        a.play();
+        statusEl.textContent = "Memutar rekaman kustom...";
+        return;
+      }
+      speakText(CHAPTERS[currentBab].mufrodat[currentMuf].ar, "s1AudioStatus");
+    }
+
+    function speakText(text, statusId) {
+      const el = document.getElementById(statusId);
+      if (!("speechSynthesis" in window)) {
+        if (el) el.textContent = "Browser tidak mendukung Speech Synthesis.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      u.rate = 0.85;
+      u.onstart = () => { if (el) el.textContent = "🔊 Mengucapkan..."; };
+      u.onend = () => { if (el) el.textContent = "Selesai."; };
+      u.onerror = () => { if (el) el.textContent = "Suara Arab belum tersedia di perangkat ini."; };
+      window.speechSynthesis.speak(u);
+    }
+
+    function openAudioDiag() { openModal("modalAudio"); }
+
+    // =========================================================================
+    // VIDEO AKHIR BAB
+    // =========================================================================
+    function renderVideoScreen() {
+      const area = document.getElementById("videoArea");
+      const vid = chapterVideos[currentBab];
+      if (!vid) {
+        area.innerHTML = `<div style="padding:28px 12px; color:var(--muted); font-size:13px;">Belum ada video untuk bab ini. Anda dapat memilih video dari galeri atau menempelkan tautan YouTube/.mp4 di bawah.</div>`;
+        return;
+      }
+      if (vid.type === "yt") {
+        area.innerHTML = `<iframe height="260" src="https://www.youtube.com/embed/${vid.src}" allowfullscreen></iframe>`;
+      } else {
+        area.innerHTML = `<video controls src="${vid.src}"></video>`;
+      }
+    }
+
+    function uploadChapterVideo(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      chapterVideos[currentBab] = { type: "file", src: URL.createObjectURL(f) };
+      renderVideoScreen();
+      showToast("Video bab berhasil dimuat!");
+    }
+
+    function saveVideoLink() {
+      const val = document.getElementById("vidLinkInput").value.trim();
+      if (!val) return showToast("Masukkan link YouTube atau .mp4!");
+      const ytMatch = val.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch) {
+        chapterVideos[currentBab] = { type: "yt", src: ytMatch[1] };
+      } else {
+        chapterVideos[currentBab] = { type: "file", src: val };
+      }
+      renderVideoScreen();
+      showToast("Tautan video disimpan!");
+    }
+
+    // =========================================================================
+    // TAHAP 2: JUMLAH SEDERHANA
+    // =========================================================================
+    function startStage2() {
+      currentS2 = 0;
+      renderStage2();
+      goScreen("scrStage2");
+    }
+
+    function renderStage2() {
+      const list = CHAPTERS[currentBab].sentences;
+      const item = list[currentS2];
+      document.getElementById("s2Counter").textContent = `${currentS2 + 1} / ${list.length}`;
+      document.getElementById("s2Question").textContent = item.q;
+      const optsWrap = document.getElementById("s2Options");
+      optsWrap.innerHTML = "";
+      document.getElementById("s2Feedback").className = "feedback";
+      document.getElementById("btnS2Next").classList.add("hidden");
+
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn arabic-opt";
+        b.textContent = opt;
+        b.onclick = () => checkStage2(i);
+        optsWrap.appendChild(b);
+      });
+    }
+
+    function checkStage2(idx) {
+      const item = CHAPTERS[currentBab].sentences[currentS2];
+      const fb = document.getElementById("s2Feedback");
+      if (idx === item.ans) {
+        fb.className = "feedback ok";
+        fb.innerHTML = `<strong>Benar!</strong> ${item.exp}`;
+        playSfx("ok");
+      } else {
+        fb.className = "feedback bad";
+        fb.innerHTML = `<strong>Kurang tepat.</strong> Jawaban benar: <strong>${item.opts[item.ans]}</strong>. ${item.exp}`;
+        playSfx("bad");
+      }
+      document.getElementById("btnS2Next").classList.remove("hidden");
+    }
+
+    function nextStage2() {
+      const list = CHAPTERS[currentBab].sentences;
+      if (currentS2 < list.length - 1) {
+        currentS2++;
+        renderStage2();
+      } else {
+        renderHeroes();
+        goScreen("scrReg");
+      }
+    }
+
+    // =========================================================================
+    // REGISTRASI & ARENA KUIS (20 SOAL)
+    // =========================================================================
+    function renderHeroes() {
+      const grid = document.getElementById("heroGrid");
+      grid.innerHTML = "";
+      HEROES.forEach(h => {
+        const d = document.createElement("div");
+        d.className = "hero-item" + (selectedHero.id === h.id ? " selected" : "");
+        d.innerHTML = `<div style="font-size:26px;">${h.em}</div><div>${h.name}</div>`;
+        d.onclick = () => { selectedHero = h; renderHeroes(); };
+        grid.appendChild(d);
+      });
+    }
+
+    function buildQuizQuestions() {
+      const pool = [];
+      CHAPTERS.forEach(b => b.mufrodat.forEach(m => pool.push(m)));
+      const questions = [];
+
+      // 15 Soal Level 1 (Mufrodat)
+      for (let i = 0; i < 15; i++) {
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        const opts = [target.id];
+        while (opts.length < 4) {
+          const r = pool[Math.floor(Math.random() * pool.length)].id;
+          if (!opts.includes(r)) opts.push(r);
+        }
+        opts.sort(() => Math.random() - 0.5);
+        questions.push({
+          lvl: 1,
+          text: target.ar,
+          opts,
+          ans: opts.indexOf(target.id),
+          isArabicOpt: false
+        });
+      }
+
+      // 5 Soal Level 2 (Kalimat)
+      const sPool = [];
+      CHAPTERS.forEach(b => b.sentences.forEach(s => sPool.push(s)));
+      for (let i = 0; i < 5; i++) {
+        const s = sPool[i % sPool.length];
+        questions.push({
+          lvl: 2,
+          text: s.q,
+          opts: s.opts,
+          ans: s.ans,
+          isArabicOpt: true
+        });
+      }
+      return questions;
+    }
+
+    function startQuiz() {
+      const name = document.getElementById("regName").value.trim() || "Siswa";
+      const cls = document.getElementById("regClass").value;
+      quizQuestions = buildQuizQuestions();
+      qIndex = 0;
+      qScore = 0;
+      qStreak = 0;
+      document.getElementById("qPlayerInfo").textContent = `${selectedHero.em} ${name} • ${cls}`;
+      goScreen("scrQuiz");
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[qIndex];
+      document.getElementById("qLevelBadge").textContent =
+        q.lvl === 1 ? "LEVEL 1 • MUFRODAT" : "LEVEL 2 • KALIMAT";
+      document.getElementById("qProgress").textContent = `${qIndex + 1} / ${quizQuestions.length}`;
+      document.getElementById("qScoreInfo").textContent = `Skor: ${qScore} | Streak: ${qStreak}`;
+      document.getElementById("qText").textContent = q.text;
+
+      const wrap = document.getElementById("qOptions");
+      wrap.innerHTML = "";
+      q.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn" + (q.isArabicOpt ? " arabic-opt" : "");
+        b.textContent = opt;
+        b.onclick = () => answerQuiz(i);
+        wrap.appendChild(b);
+      });
+
+      clearInterval(qTimerInt);
+      qTimerVal = 15;
+      document.getElementById("qTimer").textContent = `⏱️ ${qTimerVal}s`;
+      qTimerInt = setInterval(() => {
+        qTimerVal--;
+        document.getElementById("qTimer").textContent = `⏱️ ${qTimerVal}s`;
+        if (qTimerVal <= 0) answerQuiz(-1);
+      }, 1000);
+    }
+
+    function showStreakBanner(txt) {
+      const b = document.getElementById("streakBanner");
+      b.textContent = txt;
+      b.style.display = "block";
+      clearTimeout(b._t);
+      b._t = setTimeout(() => { b.style.display = "none"; }, 1200);
+    }
+
+    function answerQuiz(idx) {
+      clearInterval(qTimerInt);
+      const q = quizQuestions[qIndex];
+      if (idx === q.ans) {
+        qScore += 5;
+        qStreak++;
+        playSfx("ok");
+        if (qStreak === 2) showStreakBanner("DOUBLE KILL!");
+        else if (qStreak === 3) showStreakBanner("TRIPLE KILL!");
+        else if (qStreak >= 4) showStreakBanner("UNSTOPPABLE!");
+      } else {
+        qStreak = 0;
+        playSfx("bad");
+      }
+
+      qIndex++;
+      if (qIndex < quizQuestions.length) {
+        setTimeout(renderQuizQuestion, 280);
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      playSfx("win");
+      const name = document.getElementById("regName").value.trim() || "Siswa";
+      const cls = document.getElementById("regClass").value;
+      const saved = JSON.parse(localStorage.getItem("arab_arena_scores") || "[]");
+      saved.unshift({ name, cls, hero: selectedHero.name, score: qScore, date: new Date().toLocaleDateString("id-ID") });
+      localStorage.setItem("arab_arena_scores", JSON.stringify(saved.slice(0, 50)));
+
+      document.getElementById("resDetail").innerHTML =
+        `Nama: <strong>${name}</strong> (${cls})<br>Hero: <strong>${selectedHero.em} ${selectedHero.name}</strong><br>Skor Akhir: <strong style="color:var(--gold); font-size:20px;">${qScore} / 100</strong>`;
+      goScreen("scrResult");
+    }
+
+    // =========================================================================
+    // PANEL GURU
+    // =========================================================================
+    function openGuruModal() { openModal("modalGuru"); }
+
+    function loginGuru() {
+      if (document.getElementById("guruPinInput").value === "1234") {
+        document.getElementById("guruLoginBox").classList.add("hidden");
+        document.getElementById("guruContentBox").classList.remove("hidden");
+        renderGuruTable();
+      } else {
+        showToast("PIN salah! Default: 1234");
+      }
+    }
+
+    function renderGuruTable() {
+      const saved = JSON.parse(localStorage.getItem("arab_arena_scores") || "[]");
+      const wrap = document.getElementById("guruTableWrap");
+      if (!saved.length) {
+        wrap.innerHTML = `<div style="font-size:12px; color:var(--muted);">Belum ada riwayat nilai.</div>`;
+        return;
+      }
+      let html = `<table><tr><th>Nama</th><th>Kelas</th><th>Skor</th><th>Tanggal</th></tr>`;
+      saved.forEach(r => {
+        html += `<tr><td>${r.name}</td><td>${r.cls}</td><td><b>${r.score}</b></td><td>${r.date}</td></tr>`;
+      });
+      html += `</table>`;
+      wrap.innerHTML = html;
+    }
+
+    function clearScores() {
+      localStorage.removeItem("arab_arena_scores");
+      renderGuruTable();
+      showToast("Riwayat nilai dihapus.");
+    }
+  </script>
+</body>
+</html>
